@@ -32,6 +32,43 @@ This API was built exactly according to the provided assignment logic:
    - It becomes a **"Private Enquiry"** and immediately disappears from the Public Leads Dashboard.
    - The counselor can view a dedicated list of leads that they have successfully claimed.
 
+### 🔄 System Workflow Diagram
+
+```mermaid
+sequenceDiagram
+    actor Prospect as Prospective Client
+    actor Counselor1 as Counselor A
+    actor Counselor2 as Counselor B
+    participant API as CRM Backend (API)
+    participant DB as MongoDB
+
+    Prospect->>API: Submits Public Enquiry Form (No Auth)
+    API->>DB: Saves as Unclaimed Lead (isClaimed: false)
+    API-->>Prospect: Returns Success Message
+
+    Counselor1->>API: GET /api/enquiries/public
+    API->>DB: Fetch isClaimed: false
+    DB-->>API: List of Public Leads
+    API-->>Counselor1: Shows New Lead
+
+    Counselor2->>API: GET /api/enquiries/public
+    API-->>Counselor2: Shows New Lead
+
+    Counselor1->>API: PATCH /api/enquiries/:id/claim
+    API->>DB: Updates Lead (isClaimed: true, claimedBy: Counselor A)
+    API-->>Counselor1: Lead Successfully Claimed!
+
+    Counselor2->>API: GET /api/enquiries/public
+    API->>DB: Fetch isClaimed: false
+    DB-->>API: Lead no longer in list
+    API-->>Counselor2: Empty List (Lead is now private)
+    
+    Counselor1->>API: GET /api/enquiries/my
+    API->>DB: Fetch claimedBy: Counselor A
+    DB-->>API: Private Lead Details
+    API-->>Counselor1: Counselor A's Private Dashboard
+```
+
 ---
 
 ## 🛠 Tech Stack
